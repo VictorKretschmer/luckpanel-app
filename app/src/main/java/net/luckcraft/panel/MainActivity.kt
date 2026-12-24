@@ -52,6 +52,8 @@ class MainActivity : Activity() {
             }
         }
 
+        Bridge(this, web).install()
+
         if (savedInstanceState == null) web.loadUrl(START_URL) else web.restoreState(savedInstanceState)
     }
 

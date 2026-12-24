@@ -30,3 +30,50 @@ jobs:
         with:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Numero da versao
+        run: |
+          T="${GITHUB_REF_NAME#v}"
+          IFS=. read -r X Y Z <<< "$T"
+          echo "VERSION_NAME=$T" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$((X*10000 + Y*100 + Z))" >> "$GITHUB_ENV"
+      - name: Chave de assinatura
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/luckpanel.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/luckpanel.jks" >> "$GITHUB_ENV"
+      - name: APK assinado
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: gradle --no-daemon assembleRelease
+      - name: Publicar a versao
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="LuckPanel-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$APK"
+          ls -l "$APK"
+          NOTES="release-notes/${GITHUB_REF_NAME}.md"
+          [ -f "$NOTES" ] || { echo "LuckPanel ${GITHUB_REF_NAME}" > "$RUNNER_TEMP/notes.md"; NOTES="$RUNNER_TEMP/notes.md"; }
+          gh release create "$GITHUB_REF_NAME" "$APK" --title "LuckPanel ${GITHUB_REF_NAME}" --notes-file "$NOTES" --latest
+      - name: Apagar a chave da maquina
+        if: always()
+        run: rm -f "$RUNNER_TEMP/luckpanel.jks"

@@ -6,9 +6,41 @@
 <title>LuckPanel</title>
 <style>
 html,body{margin:0;height:100%;background:#0b0c12;color:#eceef5;font:16px system-ui,sans-serif}
-body{display:flex;align-items:center;justify-content:center}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;box-sizing:border-box}
 b{color:#b49cff}
+small{color:#8a8fa3}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit}
+button[hidden]{display:none}
 </style>
 </head>
-<body><p>Luck<b>Panel</b></p></body>
+<body>
+<p style="font-size:24px;margin:0">Luck<b>Panel</b></p>
+<small id="ver">versão ?</small>
+<small id="upd">Verificando atualização...</small>
+<button id="go" hidden>Atualizar</button>
+<script>
+const B = window.LuckApp; let n = 0; const wait = {};
+function call(cmd, args) {
+  return new Promise((ok, no) => { const id = ++n; wait[id] = { ok, no }; B.postMessage(JSON.stringify({ id, cmd, args: args || {} })); });
+}
+if (B) {
+  B.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.event === "update") { document.getElementById("upd").textContent = m.msg; return; }
+    const w = wait[m.id]; if (!w) return; delete wait[m.id];
+    m.ok ? w.ok(m.value) : w.no(new Error(m.error));
+  };
+  call("info").then(i => { document.getElementById("ver").textContent = "versão " + i.version + " · rede " + i.network; });
+  call("checkUpdate", { force: true }).then(r => {
+    const u = document.getElementById("upd");
+    if (r.error) u.textContent = r.error;
+    else if (r.available) { u.textContent = "Nova versão " + r.tag + " (" + Math.round(r.size / 1024) + " KB)"; document.getElementById("go").hidden = false; }
+    else u.textContent = "O app está na versão mais nova.";
+  });
+  document.getElementById("go").onclick = () => call("startUpdate");
+} else {
+  document.getElementById("upd").textContent = "Ponte do app indisponível.";
+}
+</script>
+</body>
 </html>
