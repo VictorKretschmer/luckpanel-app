@@ -16,6 +16,15 @@
 
 ## Global Constraints
 
+- Lightweight on the phone (user requirement):
+  - Native side is Kotlin only. Dependencies are limited to AndroidX Core and AndroidX WebKit, plus JUnit for tests: no Compose, no OkHttp, no Retrofit, no Firebase in v1.
+  - Release builds use R8 minify and resource shrinking.
+  - Target size: release APK under 4 MB, with the 7 backgrounds re-encoded as JPEG quality 80 at most 1600 px wide.
+  - UI is plain HTML/CSS and vanilla ES modules. No JS framework, no npm runtime dependency, no web fonts.
+  - Total `www/js` under 250 KB unminified.
+  - Animations are CSS-only (transform/opacity) and turned off under `prefers-reduced-motion`.
+  - Background images: one `<img>` at a time, never all preloaded.
+  - Timers and streams stop when the app is hidden.
 - Panel origin is fixed: `https://painel.luckcraft.qd.je`. The app entry is `/app/`.
 - No visual byte from the network:
   - system fonts only;
