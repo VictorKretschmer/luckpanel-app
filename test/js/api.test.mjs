@@ -1,0 +1,61 @@
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+
+const mem = {};
+globalThis.localStorage = {
+  getItem: k => (k in mem ? mem[k] : null),
+  setItem: (k, v) => { mem[k] = String(v); },
+  removeItem: k => { delete mem[k]; },
+};
+
+const { api, setAuthLost, bytesUsed, _setSleep } = await import("../../app/src/main/assets/www/js/lib/api.js");
+_setSleep(() => Promise.resolve());
+
+function respond(status, body) {
+  const text = JSON.stringify(body);
+  return { ok: status >= 200 && status < 300, status, headers: { get: () => null }, text: async () => text };
+}
+
+let calls;
+beforeEach(() => { calls = []; for (const k in mem) delete mem[k]; });
+
+test("GET retried once after network error", async () => {
+  let n = 0;
+  globalThis.fetch = async (url, o) => { calls.push(o); if (++n === 1) throw new TypeError("rede"); return respond(200, { a: 1 }); };
+  assert.deepEqual(await api("/api/overview"), { a: 1 });
+  assert.equal(calls.length, 2);
+});
+
+test("POST is not retried on network error", async () => {
+  globalThis.fetch = async (url, o) => { calls.push(o); throw new TypeError("rede"); };
+  await assert.rejects(api("/api/s/x/power", { method: "POST", body: { action: "stop" } }));
+  assert.equal(calls.length, 1);
+});
+
+test("401 calls onAuthLost once", async () => {
+  let lost = 0;
+  setAuthLost(() => lost++);
+  globalThis.fetch = async () => respond(401, { error: "login" });
+  await assert.rejects(api("/api/overview"), e => e.status === 401);
+  await assert.rejects(api("/api/me"), e => e.status === 401);
+  assert.equal(lost, 1);
+});
+
+test("sends X-LP: 1 on POST", async () => {
+  globalThis.fetch = async (url, o) => { calls.push(o); return respond(200, { ok: true }); };
+  await api("/api/s/x/command", { method: "POST", body: { command: "list" } });
+  assert.equal(calls[0].headers["X-LP"], "1");
+  assert.equal(calls[0].body, JSON.stringify({ command: "list" }));
+});
+
+test("counts response bytes into bytesUsed().today", async () => {
+  globalThis.fetch = async () => respond(200, { texto: "x".repeat(100) });
+  const before = bytesUsed().today;
+  await api("/api/overview");
+  assert.ok(bytesUsed().today - before >= 100);
+});
+
+test("error message from the panel is kept", async () => {
+  globalThis.fetch = async () => respond(409, { error: "Espere a tarefa terminar" });
+  await assert.rejects(api("/api/x", { method: "POST" }), e => e.status === 409 && e.message === "Espere a tarefa terminar");
+});

@@ -18,6 +18,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Testes da interface
+        run: node --test test/js/
       - name: Testes e APK de teste
         run: gradle --no-daemon testDebugUnitTest assembleDebug
       - name: Relatorio dos testes

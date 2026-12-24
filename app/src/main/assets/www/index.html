@@ -2,45 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0c12">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://cdn.modrinth.com https://hangarcdn.papermc.io https://i.ytimg.com; connect-src 'self'; frame-src https://www.youtube-nocookie.com; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>LuckPanel</title>
-<style>
-html,body{margin:0;height:100%;background:#0b0c12;color:#eceef5;font:16px system-ui,sans-serif}
-body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;box-sizing:border-box}
-b{color:#b49cff}
-small{color:#8a8fa3}
-button{background:#8b5cf6;color:#fff;border:0;border-radius:10px;padding:12px 18px;font:inherit}
-button[hidden]{display:none}
-</style>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<p style="font-size:24px;margin:0">Luck<b>Panel</b></p>
-<small id="ver">versão ?</small>
-<small id="upd">Verificando atualização...</small>
-<button id="go" hidden>Atualizar</button>
-<script>
-const B = window.LuckApp; let n = 0; const wait = {};
-function call(cmd, args) {
-  return new Promise((ok, no) => { const id = ++n; wait[id] = { ok, no }; B.postMessage(JSON.stringify({ id, cmd, args: args || {} })); });
-}
-if (B) {
-  B.onmessage = e => {
-    const m = JSON.parse(e.data);
-    if (m.event === "update") { document.getElementById("upd").textContent = m.msg; return; }
-    const w = wait[m.id]; if (!w) return; delete wait[m.id];
-    m.ok ? w.ok(m.value) : w.no(new Error(m.error));
-  };
-  call("info").then(i => { document.getElementById("ver").textContent = "versão " + i.version + " · rede " + i.network; });
-  call("checkUpdate", { force: true }).then(r => {
-    const u = document.getElementById("upd");
-    if (r.error) u.textContent = r.error;
-    else if (r.available) { u.textContent = "Nova versão " + r.tag + " (" + Math.round(r.size / 1024) + " KB)"; document.getElementById("go").hidden = false; }
-    else u.textContent = "O app está na versão mais nova.";
-  });
-  document.getElementById("go").onclick = () => call("startUpdate");
-} else {
-  document.getElementById("upd").textContent = "Ponte do app indisponível.";
-}
-</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lpwmG" gradientUnits="userSpaceOnUse" x1="264" y1="0" x2="586" y2="0"><stop offset="0" stop-color="#d9ccff"/><stop offset=".5" stop-color="#a07bff"/><stop offset="1" stop-color="#7a45f5"/></linearGradient><clipPath id="lpk3"><rect x="195" y="30" width="80" height="70"/></clipPath><symbol id="lpwm" viewBox="-2 -2 590 104"><g fill="none" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" stroke="currentColor"><path d="M9,0 V79 L21,91 H54"/><path d="M68,30 V79 L80,91 H112"/><path d="M112,30 V100"/><path d="M186,39 H151 L139,51 V79 L151,91 H186"/><path d="M204,0 V100"/><g clip-path="url(#lpk3)"><path d="M261,18 L208,74"/><path d="M225,58 L265,108"/></g></g><g fill="none" stroke-width="18" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="4" stroke="url(#lpwmG)"><path d="M279,100 V0"/><path d="M279,9 H313 L325,21 V37 L313,49 H279"/><path d="M396,30 V100"/><path d="M396,39 H364 L352,51 V79 L364,91 H396"/><path d="M423,30 V100"/><path d="M423,39 H455 L467,51 V100"/><path d="M494,65 H538 V51 L526,39 H506 L494,51 V79 L506,91 H545"/><path d="M565,0 V79 L577,91 H586"/></g></symbol></defs></svg>
+<div id="bg"><img id="bgimg" alt=""></div>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
