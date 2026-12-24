@@ -65,6 +65,8 @@ class Bridge(private val activity: Activity, private val web: WebView) {
                 activity.runOnUiThread { answer(r) }
             }
             "startUpdate" -> { updater.start(); answer(null) }
+            "canInstall" -> answer(updater.canInstall())
+            "installSettings" -> { updater.openInstallSettings(); answer(null) }
             "download" -> if (download(a.optString("url"), a.optString("name"))) answer(null) else fail("Endereço inválido")
             "copy" -> { copy(a.optString("text")); answer(null) }
             "secure" -> { secure(a.optBoolean("on")); answer(null) }

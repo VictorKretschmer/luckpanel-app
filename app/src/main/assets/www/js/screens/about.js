@@ -28,7 +28,7 @@ export function mount(root) {
   $("#back", el).onclick = () => router.back();
   $("#gh", el).onclick = () => openLink("https://github.com/VictorKretschmer/luckpanel-app");
   $("#check", el).onclick = () => check(true);
-  $("#go", el).onclick = () => last && startUpdate(last);
+  $("#go", el).onclick = () => { if (!last) return; $("#go", el).disabled = true; $("#upd", el).textContent = "Baixando a atualização. Quando terminar, o instalador abre sozinho."; startUpdate(last); };
   if (native.available) {
     native.call("info").then(i => { $("#ver", el).textContent = "Versão " + i.version; }).catch(() => {});
     check(false);

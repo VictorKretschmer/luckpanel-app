@@ -42,4 +42,7 @@ object UpdateChecker {
     fun isNewer(r: Release, installedCode: Int): Boolean = r.code > installedCode
 
     fun isComplete(fileSize: Long, r: Release): Boolean = r.apkSize > 0 && fileSize == r.apkSize
+
+    /** Status do DownloadManager ainda em andamento (PENDING=1, RUNNING=2, PAUSED=4). */
+    fun isBusy(status: Int?): Boolean = status == 1 || status == 2 || status == 4
 }

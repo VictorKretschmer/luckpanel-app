@@ -23,6 +23,7 @@ class Updater(private val activity: Activity, private val notify: (String, Strin
     private val prefs = activity.getSharedPreferences("updater", Context.MODE_PRIVATE)
     private var pending: Release? = null
     private var downloadId = -1L
+    private var receiver: BroadcastReceiver? = null
 
     val installedCode: Int
         get() = PackageInfoCompat.getLongVersionCode(
@@ -60,15 +61,25 @@ class Updater(private val activity: Activity, private val notify: (String, Strin
         return out.put("current", installedName).toString()
     }
 
+    fun canInstall(): Boolean = activity.packageManager.canRequestPackageInstalls()
+
+    /** Abre a tela do Android "Instalar apps desconhecidos" do LuckPanel (a interface explica antes). */
+    fun openInstallSettings() {
+        activity.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)))
+    }
+
+    private fun statusOf(id: Long): Int? {
+        val dm = activity.getSystemService(DownloadManager::class.java)
+        dm.query(DownloadManager.Query().setFilterById(id)).use { c ->
+            if (c == null || !c.moveToFirst()) return null
+            return c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+        }
+    }
+
     fun start() {
         val r = pending ?: return notify("error", "Nenhuma atualização disponível")
-        if (!activity.packageManager.canRequestPackageInstalls()) {
-            notify("permission", "Permita instalar apps do LuckPanel e toque em Atualizar de novo")
-            activity.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + activity.packageName)),
-            )
-            return
-        }
+        if (!canInstall()) return notify("permission", "Falta permitir que o LuckPanel instale atualizações")
+        if (downloadId != -1L && UpdateChecker.isBusy(statusOf(downloadId))) return notify("downloading", "A atualização já está baixando...")
         val file = apkFile()
         file.delete()
         val dm = activity.getSystemService(DownloadManager::class.java)
@@ -79,13 +90,18 @@ class Updater(private val activity: Activity, private val notify: (String, Strin
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
         downloadId = dm.enqueue(req)
         notify("downloading", "Baixando ${r.tag}...")
-        ContextCompat.registerReceiver(activity, object : BroadcastReceiver() {
+        receiver?.let { runCatching { activity.unregisterReceiver(it) } }
+        val rec = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context, intent: Intent) {
                 if (intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != downloadId) return
-                activity.unregisterReceiver(this)
+                runCatching { activity.unregisterReceiver(this) }
+                receiver = null
+                downloadId = -1L
                 finish(r, file)
             }
-        }, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
+        }
+        receiver = rec
+        ContextCompat.registerReceiver(activity, rec, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
     }
 
     private fun finish(r: Release, file: File) {
