@@ -22,7 +22,7 @@ jobs:
         with:
           node-version: "22"
       - name: Testes da interface
-        run: node --test test/js/
+        run: node --test test/js/*.test.mjs
       - name: Testes e APK de teste
         run: gradle --no-daemon testDebugUnitTest assembleDebug
       - name: Relatorio dos testes
