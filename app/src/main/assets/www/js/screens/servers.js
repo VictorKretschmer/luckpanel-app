@@ -8,6 +8,7 @@ import { canPower, doPower } from "../lib/power.js";
 import { router, me } from "../app.js";
 import { ic } from "../ui/icons.js";
 import { $ } from "../ui/dom.js";
+import { syncEvents } from "../lib/eventsync.js";
 
 let el, timer = null, offline = false, alive = false;
 const STATE = { running: "Ligado", starting: "Ligando", stopping: "Desligando", stopped: "Desligado", offline: "Desligado" };
@@ -45,6 +46,7 @@ async function load(manual) {
     d.at = Date.now() / 1000;
     store.set("overview", d);
     offline = false;
+    syncEvents().catch(() => {});
     if (alive) render(d);
   } catch (e) {
     if (e.status === 401) return;

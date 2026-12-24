@@ -3,6 +3,7 @@ import { me } from "../app.js";
 import { store } from "../lib/store.js";
 import { ic } from "../ui/icons.js";
 import { $ } from "../ui/dom.js";
+import { onUnread, syncEvents } from "../lib/eventsync.js";
 
 const TABS = [
   { key: "servers", label: "Servidores", icon: "server", load: () => import("./servers.js") },
@@ -10,7 +11,7 @@ const TABS = [
   { key: "access", label: "Acessos", icon: "globe", admin: true, load: () => import("./access.js") },
   { key: "more", label: "Mais", icon: "settings", load: () => import("./more.js") },
 ];
-let el, tab = null, mod = null, seq = 0;
+let el, tab = null, mod = null, seq = 0, lastTab = "servers";
 
 export function mount(root, params) {
   el = root;
@@ -19,7 +20,9 @@ export function mount(root, params) {
   el.innerHTML = `<div class="hbody" id="hbody"></div>
     <nav class="tabs" id="htabs">${tabs.map(t => `<button data-t="${t.key}">${ic(t.icon)}<span>${t.label}</span><i class="badge" hidden></i></button>`).join("")}</nav>`;
   $("#htabs", el).onclick = e => { const b = e.target.closest("[data-t]"); if (b) open(b.dataset.t); };
-  open((params && params.tab) || "servers");
+  onUnread(n => setBadge("alerts", n));
+  syncEvents().catch(() => {});
+  open((params && params.tab) || lastTab);
 }
 
 export function unmount() { if (mod && mod.unmount) mod.unmount(); mod = null; tab = null; }
@@ -42,7 +45,7 @@ async function open(key) {
   if (!t) return;
   const id = ++seq;
   if (mod && mod.unmount) mod.unmount();
-  mod = null; tab = key;
+  mod = null; tab = key; lastTab = key;
   el.querySelectorAll("#htabs [data-t]").forEach(b => b.classList.toggle("act", b.dataset.t === key));
   const body = $("#hbody", el);
   body.innerHTML = '<div class="spin"></div>';

@@ -2,10 +2,15 @@
 import { api, setAuthLost } from "./lib/api.js";
 import { store } from "./lib/store.js";
 import { popBack, toast } from "./ui/dom.js";
+import { updateBanner } from "./lib/update.js";
 
 const SCREENS = {
   login: () => import("./screens/login.js"),
   home: () => import("./screens/home.js"),
+  economy: () => import("./screens/economy.js"),
+  about: () => import("./screens/about.js"),
+  account: () => import("./screens/account.js"),
+  admin: () => import("./screens/admin.js"),
   server: () => import("./screens/server.js"),
 };
 
@@ -75,6 +80,7 @@ async function start() {
     me = r.user || r;
     store.set("me", me);
     if (!cached) router.reset("home");
+    updateBanner();
   } catch (e) {
     if (e.status === 401) { store.del("me"); if (router.current !== "login") router.reset("login"); }
     else if (!cached) router.reset("login");

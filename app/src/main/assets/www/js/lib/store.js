@@ -9,3 +9,8 @@ export const store = {
   },
   del(key) { try { localStorage.removeItem(P + key); } catch { /* ignora */ } },
 };
+
+/** Quantos avisos chegaram depois do ultimo que a pessoa viu. */
+export function unreadCount(events, lastSeenId) {
+  return (events || []).filter(e => e.id > (lastSeenId || 0)).length;
+}

@@ -1,74 +1,50 @@
-// Mais: conta, economia de internet, atualizacao do app e sair.
-import { api, bytesUsed } from "../lib/api.js";
+// Mais: conta, admin, economia de internet, sobre o app, musica e sair.
+import { api } from "../lib/api.js";
 import { store } from "../lib/store.js";
-import { native } from "../lib/native.js";
-import { fmtBytes, esc } from "../lib/fmt.js";
-import { router, me, bgStart } from "../app.js";
+import { music } from "../lib/music.js";
+import { esc } from "../lib/fmt.js";
+import { router, me } from "../app.js";
 import { ic } from "../ui/icons.js";
-import { $, toast, confirmBox } from "../ui/dom.js";
+import { $, confirmBox } from "../ui/dom.js";
 
 let el;
-const POLL = [["auto", "Automático (30 s no Wi-Fi, 60 s no 4G)"], ["15", "A cada 15 segundos"], ["30", "A cada 30 segundos"], ["60", "A cada 1 minuto"], ["manual", "Só quando eu tocar em atualizar"]];
 
-export function mount(root, params) {
+export function mount(root) {
   el = root;
   const u = me || store.get("me", {}) || {};
-  const b = bytesUsed();
+  const item = (a, icon, label, sub) => `<button class="mi" data-a="${a}">${ic(icon)}<div class="grow"><div>${label}</div>${sub ? `<div class="mu">${sub}</div>` : ""}</div>${ic("chevron")}</button>`;
   el.innerHTML = `
-  <div class="top">
-    <div class="ti"><span>Mais opções</span></div>
-  </div>
+  <div class="top"><div class="ti"><span>Mais</span></div></div>
   <div class="main">
     <div class="card"><div class="row">${ic("user")}<div class="grow"><div class="nm">${esc(u.username || "")}</div><div class="mu">${u.admin ? "Administrador" : "Usuário"}</div></div></div></div>
-    <div class="card">
-      <div class="row">${ic("activity")}<div class="grow nm">Internet gasta pelo app</div></div>
-      <div class="mu" style="margin-top:6px">Hoje: <b>${fmtBytes(b.today)}</b> · Este mês: <b>${fmtBytes(b.month)}</b></div>
-      <label class="lab" for="poll">Atualizar a lista de servidores</label>
-      <select id="poll">${POLL.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select>
-      <label class="row" style="margin-top:14px;gap:10px"><input type="checkbox" id="bgoff" style="width:auto"><span>Desligar as imagens de fundo</span></label>
+    <div class="card menu">
+      ${item("account", "user", "Minha conta", "Nome, e-mail, senha e foto")}
+      ${u.admin ? item("admin", "users", "Administração", "Contas, permissões, aparência e atividade") : ""}
+      ${item("economy", "activity", "Economia de internet", "Quanto o app gastou e o que fica desligado")}
+      ${item("about", "info", "Sobre o app", "Versão e atualização")}
     </div>
-    <div class="card">
-      <div class="row">${ic("refresh")}<div class="grow"><div class="nm">Atualização do app</div><div class="mu" id="ver">Versão ?</div></div></div>
-      <div class="mu" id="upd" style="margin-top:8px"></div>
-      <div class="btns"><button class="b" id="check">${ic("search")}Verificar agora</button><button class="b pr" id="go" hidden>${ic("download")}Atualizar</button></div>
+    <div class="card" id="mus" hidden>
+      <div class="row nm">${ic("music")}<span class="grow">Trilha do Minecraft</span></div>
+      <div class="ytbox" id="ytbox"></div>
+      <div class="btns"><button class="b" data-m="prev" aria-label="Anterior">${ic("skip-back")}</button><button class="b" data-m="pause" aria-label="Pausar">${ic("pause")}</button>
+        <button class="b" data-m="play" aria-label="Tocar">${ic("play")}</button><button class="b" data-m="next" aria-label="Próxima">${ic("skip-forward")}</button></div>
     </div>
     <button class="b r full" id="logout">${ic("logout")}Sair da conta</button>
   </div>`;
-  const poll = $("#poll", el);
-  poll.value = store.get("poll", "auto");
-  poll.onchange = () => store.set("poll", poll.value);
-  const bgoff = $("#bgoff", el);
-  bgoff.checked = store.get("bg_off", false);
-  bgoff.onchange = () => { store.set("bg_off", bgoff.checked); bgStart(); };
+  el.querySelectorAll(".mi").forEach(b => { b.onclick = () => router.go(b.dataset.a); });
   $("#logout", el).onclick = logout;
-  $("#check", el).onclick = () => check(true);
-  $("#go", el).onclick = () => native.call("startUpdate").catch(e => toast(e.message, "err"));
-  native.on("update", m => { const x = $("#upd", el); if (x) x.textContent = m.msg; });
-  if (native.available) {
-    native.call("info").then(i => { $("#ver", el).textContent = "Versão " + i.version; }).catch(() => {});
-    check(false);
-  } else {
-    $("#ver", el).textContent = "Versão de teste (navegador)";
+  if (store.get("music", false)) {
+    $("#mus", el).hidden = false;
+    music.mount($("#ytbox", el));
+    el.querySelectorAll("[data-m]").forEach(b => { b.onclick = () => music[b.dataset.m](); });
   }
 }
 
-export function unmount() {}
-
-async function check(force) {
-  const u = $("#upd", el);
-  if (!native.available) return;
-  u.textContent = "Verificando...";
-  try {
-    const r = await native.call("checkUpdate", { force });
-    if (r.error) u.textContent = r.error;
-    else if (r.available) { u.textContent = "Nova versão " + r.tag + " (" + fmtBytes(r.size) + ")" + (r.notes ? ": " + r.notes : ""); $("#go", el).hidden = false; }
-    else u.textContent = "O app está na versão mais nova.";
-  } catch (e) { u.textContent = e.message; }
-}
+export function unmount() { music.unmount(); }
 
 async function logout() {
   if (!(await confirmBox({ title: "Sair da conta?", text: "Você vai precisar da senha para entrar de novo.", ok: "Sair", danger: true }))) return;
   try { await api("/api/logout", { method: "POST", body: {} }); } catch { /* sai mesmo sem conexao */ }
-  store.del("me"); store.del("overview");
+  ["me", "overview", "events", "ev_seen"].forEach(k => store.del(k));
   router.reset("login");
 }

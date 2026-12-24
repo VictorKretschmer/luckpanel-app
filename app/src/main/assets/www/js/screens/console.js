@@ -8,11 +8,12 @@ import { ic } from "../ui/icons.js";
 import { $, toast, promptBox, confirmBox } from "../ui/dom.js";
 
 const DEFAULT_CHIPS = ["list", "tps", "save-all", "say "];
+const lines = () => (store.get("con_short", true) ? 100 : 300);
 let el, ctx, es = null, buf, alive = false, retry = null;
 
 export function mount(root, c) {
   el = root; ctx = c; alive = true;
-  buf = new ConsoleBuffer(100);
+  buf = new ConsoleBuffer(lines());
   const can = (ctx.srv.perms || []).includes("command");
   el.innerHTML = `
     <div class="chips" id="chips"></div>
@@ -52,7 +53,7 @@ function live(on, text) {
 
 function open() {
   if (!alive || es || document.hidden) return;
-  const tail = buf.lines.length ? 1 : 100;
+  const tail = buf.lines.length ? 1 : lines();
   es = new EventSource("/api/s/" + encodeURIComponent(ctx.srv.id) + "/console?tail=" + tail);
   es.addEventListener("hello", e => { addBytes(e.data.length); const h = JSON.parse(e.data); buf.reset(h.boot); live(true, "Ao vivo"); });
   es.onmessage = e => {
