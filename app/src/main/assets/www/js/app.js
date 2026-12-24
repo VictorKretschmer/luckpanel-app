@@ -12,6 +12,7 @@ const SCREENS = {
   account: () => import("./screens/account.js"),
   admin: () => import("./screens/admin.js"),
   server: () => import("./screens/server.js"),
+  newServer: () => import("./screens/newserver.js"),
 };
 
 const root = document.getElementById("app");

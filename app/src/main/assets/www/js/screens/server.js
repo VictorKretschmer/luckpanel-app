@@ -10,9 +10,9 @@ import { ic } from "../ui/icons.js";
 import { $, sheet, toast } from "../ui/dom.js";
 
 const TABS = {
-  console: { label: "Console", icon: "terminal", load: () => import("./console.js") },
-  files: { label: "Arquivos", icon: "folder", load: () => import("./files.js") },
-  plugins: { label: "Plugins", icon: "puzzle", load: () => import("./plugins.js") },
+  console: { label: "Console", icon: "terminal", perm: "console", load: () => import("./console.js") },
+  files: { label: "Arquivos", icon: "folder", perm: "files.read", load: () => import("./files.js") },
+  plugins: { label: "Plugins", icon: "puzzle", perm: "plugins", load: () => import("./plugins.js") },
 };
 const MORE = [
   { key: "backups", label: "Backups", icon: "archive", perm: "backups.read", load: () => import("./backups.js") },
@@ -58,8 +58,19 @@ export function unmount() {
 
 export function back() {
   if (tabMod && tabMod.back && tabMod.back()) return true;
-  if (tab !== "console") { openTab("console"); return true; }
+  const home = Object.keys(TABS).find(k => !el.querySelector(`#tabs [data-t="${k}"]`).hidden) || "console";
+  if (tab !== home) { openTab(home); return true; }
   return false;
+}
+
+// Esconde as abas que a conta nao pode usar; se a aberta sumiu, abre a primeira permitida.
+function allowTabs() {
+  const ok = k => srv.admin || !TABS[k].perm || srv.perms.includes(TABS[k].perm);
+  el.querySelectorAll("#tabs [data-t]").forEach(b => { if (TABS[b.dataset.t]) b.hidden = !ok(b.dataset.t); });
+  if (TABS[tab] && !ok(tab)) {
+    const first = Object.keys(TABS).find(ok);
+    if (first) openTab(first); else openTab("map", MORE.find(m => m.key === "map"));
+  }
 }
 
 function onVis() { if (document.hidden) clearTimeout(timer); else refresh(); }
@@ -92,7 +103,7 @@ async function refresh() {
     srv.name = status.name; srv.perms = status.perms || [];
     srv.state = status.state;
     srv.admin = !!(store.get("me", {}) || {}).admin;
-    if (alive) paint();
+    if (alive) { allowTabs(); paint(); }
     if (tabMod && tabMod.onStatus) tabMod.onStatus(status);
   } catch (e) {
     if (e.status === 401) return;

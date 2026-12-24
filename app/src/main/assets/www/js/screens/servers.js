@@ -18,10 +18,13 @@ export function mount(root) {
   el.innerHTML = `
   <div class="top">
     <div class="ti"><img class="logo" src="logo.png" alt=""><svg class="wm" viewBox="-2 -2 590 104" role="img" aria-label="LuckPanel"><use href="#lpwm"/></svg></div>
+    ${me && me.admin ? `<button class="ib" id="newsrv" aria-label="Novo servidor">${ic("plus")}</button>` : ""}
     <button class="ib" id="refresh" aria-label="Atualizar">${ic("refresh")}</button>
   </div>
   <div class="main" id="list"></div>`;
   $("#refresh", el).onclick = () => load(true);
+  const ns = $("#newsrv", el);
+  if (ns) ns.onclick = () => router.go("newServer");
   render(store.get("overview", null));
   load(false);
   document.addEventListener("visibilitychange", onVis);

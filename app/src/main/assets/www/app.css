@@ -258,3 +258,20 @@ textarea{resize:vertical}
 .mbar{background:var(--p);border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--sb))}
 .mleg{max-height:46vh;overflow:auto}
 .mleg .chk{margin-top:8px}
+
+/* conta, admin, recursos, novo servidor */
+.avbig,.av{flex:none;border-radius:50%;background:var(--p3);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--a2);overflow:hidden}
+.avbig{width:64px;height:64px;font-size:26px}
+.av{width:38px;height:38px;font-size:16px}
+.avbig img,.av img{width:100%;height:100%;object-fit:cover}
+.card.sp.off .pg,.card.sp.off .seg{opacity:.4;pointer-events:none}
+.pg .chk{margin-top:8px;font-size:13.5px}
+.seg.sm button{font-size:12.5px;padding:7px 4px}
+.card.danger{border-color:rgba(239,68,68,.45)}
+.bgr{padding:8px 0;border-top:1px solid var(--line);gap:10px;font-size:12.5px}
+.bgr:first-child{border-top:0}
+.bgr>.i{color:var(--a2)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.types button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:12px;background:var(--p2);border:1px solid var(--line);text-align:left}
+.types button .mu{font-size:11.5px}
+.types button.on{border-color:var(--a);background:rgba(139,92,246,.16)}
