@@ -5,9 +5,8 @@ import { popBack, toast } from "./ui/dom.js";
 
 const SCREENS = {
   login: () => import("./screens/login.js"),
-  servers: () => import("./screens/servers.js"),
+  home: () => import("./screens/home.js"),
   server: () => import("./screens/server.js"),
-  more: () => import("./screens/more.js"),
 };
 
 const root = document.getElementById("app");
@@ -70,12 +69,12 @@ setAuthLost(() => {
 async function start() {
   bgStart();
   const cached = store.get("me", null);
-  if (cached) { me = cached; router.reset("servers"); }
+  if (cached) { me = cached; router.reset("home"); }
   try {
     const r = await api("/api/me");
     me = r.user || r;
     store.set("me", me);
-    if (!cached) router.reset("servers");
+    if (!cached) router.reset("home");
   } catch (e) {
     if (e.status === 401) { store.del("me"); if (router.current !== "login") router.reset("login"); }
     else if (!cached) router.reset("login");

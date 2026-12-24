@@ -18,11 +18,9 @@ export function mount(root) {
   <div class="top">
     <div class="ti"><img class="logo" src="logo.png" alt=""><svg class="wm" viewBox="-2 -2 590 104" role="img" aria-label="LuckPanel"><use href="#lpwm"/></svg></div>
     <button class="ib" id="refresh" aria-label="Atualizar">${ic("refresh")}</button>
-    <button class="ib" id="more" aria-label="Mais opções">${ic("settings")}</button>
   </div>
   <div class="main" id="list"></div>`;
   $("#refresh", el).onclick = () => load(true);
-  $("#more", el).onclick = () => router.go("more");
   render(store.get("overview", null));
   load(false);
   document.addEventListener("visibilitychange", onVis);

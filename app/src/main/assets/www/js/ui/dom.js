@@ -42,6 +42,12 @@ export function sheet({ title, items }) {
   return L.close;
 }
 
+/** openSheet(title, html) -> {el, close}: folha de baixo com conteudo livre. */
+export function openSheet(title, html, onClose) {
+  const L = layer('<div class="sheet"><div class="h"></div>' + (title ? '<div class="st">' + esc(title) + "</div>" : "") + html + "</div>", onClose);
+  return L;
+}
+
 /** confirmBox({title, text, ok, danger}) -> Promise<bool> */
 export function confirmBox({ title, text, ok, danger }) {
   return new Promise(res => {

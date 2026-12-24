@@ -34,7 +34,7 @@ export function mount(el) {
       const r = await api("/api/me");
       const u = r.user || r;
       setMe(u); store.set("me", u);
-      router.reset("servers");
+      router.reset("home");
     } catch (x) {
       err.textContent = x.message;
       btn.disabled = false; btn.textContent = "Entrar";

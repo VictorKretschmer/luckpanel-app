@@ -10,13 +10,12 @@ import { $, toast, confirmBox } from "../ui/dom.js";
 let el;
 const POLL = [["auto", "Automático (30 s no Wi-Fi, 60 s no 4G)"], ["15", "A cada 15 segundos"], ["30", "A cada 30 segundos"], ["60", "A cada 1 minuto"], ["manual", "Só quando eu tocar em atualizar"]];
 
-export function mount(root) {
+export function mount(root, params) {
   el = root;
   const u = me || store.get("me", {}) || {};
   const b = bytesUsed();
   el.innerHTML = `
   <div class="top">
-    <button class="ib" id="back" aria-label="Voltar">${ic("arrow-left")}</button>
     <div class="ti"><span>Mais opções</span></div>
   </div>
   <div class="main">
@@ -35,7 +34,6 @@ export function mount(root) {
     </div>
     <button class="b r full" id="logout">${ic("logout")}Sair da conta</button>
   </div>`;
-  $("#back", el).onclick = () => router.back();
   const poll = $("#poll", el);
   poll.value = store.get("poll", "auto");
   poll.onchange = () => store.set("poll", poll.value);
