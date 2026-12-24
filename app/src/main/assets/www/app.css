@@ -240,3 +240,21 @@ a{color:var(--a2)}
 .bkrow .btns{margin-top:10px}
 textarea.mono,input.mono{font-size:12.5px}
 textarea{resize:vertical}
+
+/* mapa da seed */
+.mapv{position:absolute;inset:0;display:flex;flex-direction:column}
+.mapw{position:relative;flex:1;overflow:hidden;background:#10131b;touch-action:none;user-select:none;-webkit-user-select:none}
+.ml,.mks{position:absolute;inset:0}
+.ml img{position:absolute;image-rendering:pixelated;opacity:0;transition:opacity .25s}
+.ml img.ok{opacity:1}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:20px;height:20px;padding:0 4px;border-radius:10px;border:2px solid rgba(10,12,18,.85);color:#111;font:800 10.5px/16px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.mk.big{min-width:26px;height:26px;border-radius:13px;font-size:12px;line-height:22px;z-index:2}
+.mks.small .mk:not(.big){min-width:12px;height:12px;padding:0;font-size:0;border-width:1.5px}
+.mk.static{position:static;transform:none;display:inline-block;flex:none}
+.mtop{position:absolute;left:10px;top:10px;background:rgba(11,12,18,.75);border-radius:9px;padding:5px 9px;font:12px ui-monospace,monospace;white-space:pre;pointer-events:none}
+.mhint{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(11,12,18,.8);border-radius:9px;padding:5px 10px;font-size:12px;white-space:nowrap;pointer-events:none;margin-top:30px}
+.mbtns{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+.mbtns .ib{background:rgba(23,26,38,.92);border:1px solid var(--line)}
+.mbar{background:var(--p);border-top:1px solid var(--line);padding:10px 14px calc(10px + var(--sb))}
+.mleg{max-height:46vh;overflow:auto}
+.mleg .chk{margin-top:8px}
