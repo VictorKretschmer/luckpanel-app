@@ -79,7 +79,7 @@ export async function api(path, o = {}) {
     if (!authLostFired && onAuthLost) { authLostFired = true; onAuthLost(); }
     throw fail((data && data.error) || "Faça login de novo", 401);
   }
-  if (!r.res.ok) throw fail((data && data.error) || "Erro " + r.res.status, r.res.status);
+  if (!r.res.ok) { const e = fail((data && data.error) || "Erro " + r.res.status, r.res.status); if (data && typeof data === "object") e.data = data; throw e; }
   return data;
 }
 

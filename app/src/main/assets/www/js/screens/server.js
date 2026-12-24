@@ -15,9 +15,9 @@ const TABS = {
   plugins: { label: "Plugins", icon: "puzzle", load: () => import("./plugins.js") },
 };
 const MORE = [
-  { key: "backups", label: "Backups", icon: "archive", perm: "backup.view", load: () => import("./backups.js") },
+  { key: "backups", label: "Backups", icon: "archive", perm: "backups.read", load: () => import("./backups.js") },
   { key: "version", label: "Versão do Minecraft", icon: "layers", perm: "version", load: () => import("./version.js") },
-  { key: "startup", label: "Inicialização e Java", icon: "coffee", perm: "startup", load: () => import("./startup.js") },
+  { key: "startup", label: "Inicialização e Java", icon: "coffee", perm: "startup.read", load: () => import("./startup.js") },
   { key: "map", label: "Mapa da seed", icon: "map", perm: null, load: () => import("./map.js") },
   { key: "resources", label: "Recursos (memória, porta)", icon: "sliders", admin: true, load: () => import("./resources.js") },
 ];
@@ -75,7 +75,7 @@ async function openTab(key, def) {
   if (!alive || tab !== key) return;
   tabMod = mod;
   body.innerHTML = "";
-  mod.mount(body, { srv, status, refresh });
+  mod.mount(body, { srv, status, refresh, goTab: k => openTab(k) });
 }
 
 function openMore() {

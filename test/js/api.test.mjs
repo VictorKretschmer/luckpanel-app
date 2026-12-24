@@ -59,3 +59,8 @@ test("error message from the panel is kept", async () => {
   globalThis.fetch = async () => respond(409, { error: "Espere a tarefa terminar" });
   await assert.rejects(api("/api/x", { method: "POST" }), e => e.status === 409 && e.message === "Espere a tarefa terminar");
 });
+
+test("erro do painel traz os dados junto (ex.: plugin incompativel)", async () => {
+  globalThis.fetch = async () => respond(409, { error: "Sem versao para 1.21", incompatible: true });
+  await assert.rejects(api("/api/s/x/plugins/install", { method: "POST", body: {} }), e => e.status === 409 && e.data && e.data.incompatible === true);
+});

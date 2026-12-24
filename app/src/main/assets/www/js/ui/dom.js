@@ -48,12 +48,14 @@ export function openSheet(title, html, onClose) {
   return L;
 }
 
-/** confirmBox({title, text, ok, danger}) -> Promise<bool> */
-export function confirmBox({ title, text, ok, danger }) {
+/** confirmBox({title, text, ok, danger, check}) -> Promise<bool>; com `check`, resolve {checked} ou false. */
+export function confirmBox({ title, text, ok, danger, check, checked }) {
   return new Promise(res => {
     const L = layer('<div class="box"><h3>' + esc(title) + "</h3>" + (text ? "<p>" + esc(text) + "</p>" : "") +
-      '<div class="btns"><button class="b" data-a="0">Cancelar</button><button class="b ' + (danger ? "r" : "pr") + '" data-a="1">' + esc(ok || "Confirmar") + "</button></div></div>", v => res(!!v));
-    L.el.querySelectorAll("[data-a]").forEach(b => { b.onclick = () => L.close(b.dataset.a === "1"); });
+      (check ? '<label class="row chk"><input type="checkbox"' + (checked ? " checked" : "") + "><span>" + esc(check) + "</span></label>" : "") +
+      '<div class="btns"><button class="b" data-a="0">Cancelar</button><button class="b ' + (danger ? "r" : "pr") + '" data-a="1">' + esc(ok || "Confirmar") + "</button></div></div>", v => res(check ? (v ? { checked: v.checked } : false) : !!v));
+    const cb = L.el.querySelector(".chk input");
+    L.el.querySelectorAll("[data-a]").forEach(b => { b.onclick = () => L.close(b.dataset.a === "1" ? (cb ? { checked: cb.checked } : true) : false); });
   });
 }
 
