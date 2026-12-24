@@ -8,7 +8,7 @@ import android.webkit.WebViewClient
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
-/** Serve a interface de dentro do APK e deixa so /api/* ir para a internet. */
+/** Serve a interface de dentro do APK e deixa so o /api/ ir para a internet. */
 class Interceptor(
     private val assets: AssetManager,
     private val openExternal: (String) -> Unit,
