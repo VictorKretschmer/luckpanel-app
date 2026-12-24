@@ -21,3 +21,12 @@ test("dedups by seq and resets on new boot", () => {
   assert.equal(b.lines.length, 0, "new boot clears");
   assert.equal(b.push({ s: 1, l: "novo" }), true);
 });
+
+test("ao voltar do segundo plano pede o historico inteiro e nao repete linhas", () => {
+  const b = new ConsoleBuffer(100);
+  b.reset("boot1");
+  for (let i = 1; i <= 3; i++) b.push({ s: i, l: "x" + i });
+  assert.equal(b.tail(), 100, "reconexao pede as ultimas 100 linhas, nao so 1");
+  for (let i = 1; i <= 5; i++) b.push({ s: i, l: "x" + i });   // o painel reenvia o que ja tinhamos + o que perdemos
+  assert.deepEqual(b.lines.map(m => m.s), [1, 2, 3, 4, 5]);
+});

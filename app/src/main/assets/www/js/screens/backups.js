@@ -52,7 +52,7 @@ async function create() {
   const n = await promptBox({ title: "Criar backup", label: "Nome (opcional)", ok: "Criar backup" });
   if (n === null) return;
   try { await S("/backups/create", { method: "POST", body: { name: n } }); toast("Backup começou. Ele aparece na lista quando terminar.", "ok"); setTimeout(() => alive && load(), 2500); }
-  catch (e) { toast(e.message, "err"); }
+  catch (e) { toast(e.message, "err"); if (e.unsure) setTimeout(() => alive && load(), 2500); }
 }
 
 async function restore(bk) {

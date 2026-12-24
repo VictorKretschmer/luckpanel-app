@@ -53,7 +53,7 @@ function live(on, text) {
 
 function open() {
   if (!alive || es || document.hidden) return;
-  const tail = buf.lines.length ? 1 : lines();
+  const tail = buf.tail();
   es = new EventSource("/api/s/" + encodeURIComponent(ctx.srv.id) + "/console?tail=" + tail);
   es.addEventListener("hello", e => { addBytes(e.data.length); const h = JSON.parse(e.data); buf.reset(h.boot); live(true, "Ao vivo"); });
   es.onmessage = e => {

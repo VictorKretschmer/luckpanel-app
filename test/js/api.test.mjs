@@ -64,3 +64,29 @@ test("erro do painel traz os dados junto (ex.: plugin incompativel)", async () =
   globalThis.fetch = async () => respond(409, { error: "Sem versao para 1.21", incompatible: true });
   await assert.rejects(api("/api/s/x/plugins/install", { method: "POST", body: {} }), e => e.status === 409 && e.data && e.data.incompatible === true);
 });
+
+test("acao (POST) que perde a conexao avisa que o painel pode ter feito a acao", async () => {
+  globalThis.fetch = async () => { throw new TypeError("rede"); };
+  await assert.rejects(api("/api/s/x/power", { method: "POST", body: { action: "restart" } }),
+    e => e.status === 0 && e.unsure === true && /pode ter feito/.test(e.message));
+});
+
+// resposta cujo corpo chega devagar e para de chegar se o pedido for cancelado
+function slowBody(o, ms, body) {
+  return { ok: true, status: 200, headers: { get: () => null }, text: () => new Promise((res, rej) => {
+    const t = setTimeout(() => res(JSON.stringify(body)), ms);
+    if (o.signal) o.signal.addEventListener("abort", () => { clearTimeout(t); rej(new Error("abortado")); });
+  }) };
+}
+
+test("arquivo grande em internet lenta: o tempo limite vale so ate a resposta comecar", async () => {
+  globalThis.fetch = async (url, o) => { calls.push(o); return slowBody(o, 80, { a: 1 }); };
+  assert.deepEqual(await api("/api/s/x/files/read?path=log", { timeout: 30 }), { a: 1 });
+  assert.equal(calls.length, 1);
+});
+
+test("leitura que cai no meio do download nao e baixada de novo sozinha", async () => {
+  globalThis.fetch = async (url, o) => { calls.push(o); return { ok: true, status: 200, headers: { get: () => null }, text: async () => { throw new TypeError("caiu"); } }; };
+  await assert.rejects(api("/api/s/x/files/read?path=log"));
+  assert.equal(calls.length, 1);
+});

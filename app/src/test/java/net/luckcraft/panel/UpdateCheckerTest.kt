@@ -60,4 +60,17 @@ class UpdateCheckerTest {
         assertFalse(UpdateChecker.isComplete(100, r))
         assertTrue(UpdateChecker.isComplete(120, r))
     }
+
+    // DownloadManager: PENDING=1, RUNNING=2, PAUSED=4, SUCCESSFUL=8, FAILED=16
+    @Test fun downloadStillGoingIsBusy() {
+        assertTrue(UpdateChecker.isBusy(1))
+        assertTrue(UpdateChecker.isBusy(2))
+        assertTrue(UpdateChecker.isBusy(4))
+    }
+
+    @Test fun finishedOrMissingDownloadIsNotBusy() {
+        assertFalse(UpdateChecker.isBusy(8))
+        assertFalse(UpdateChecker.isBusy(16))
+        assertFalse(UpdateChecker.isBusy(null))
+    }
 }

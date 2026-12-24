@@ -7,6 +7,9 @@ export class ConsoleBuffer {
     if (boot !== this.boot) { this.boot = boot; this.lines = []; this.last = 0; }
   }
 
+  /** Quantas linhas pedir ao (re)abrir: sempre o historico todo; push() descarta as repetidas. */
+  tail() { return this.max; }
+
   push(m) {
     if (!m || typeof m.s !== "number" || m.s <= this.last) return false;
     this.last = m.s;

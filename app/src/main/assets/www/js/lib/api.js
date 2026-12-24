@@ -1,6 +1,7 @@
 // Conversa com o painel. Mesma origem (o app abre https://painel.luckcraft.qd.je/app/),
 // entao o cookie de sessao vai junto sozinho.
-const TIMEOUT = 20000;
+const TIMEOUT = 20000;       // ate a resposta comecar a chegar
+const BODY_TIMEOUT = 180000; // para o corpo terminar de chegar (arquivos grandes em internet lenta)
 let onAuthLost = null;
 let authLostFired = false;
 let sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -35,10 +36,14 @@ function fail(message, status) { const e = new Error(message); e.status = status
 
 async function once(path, method, headers, body, timeout) {
   const ctl = typeof AbortController === "function" ? new AbortController() : null;
-  const t = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
+  let t = ctl ? setTimeout(() => ctl.abort(), timeout) : null;
   try {
     const res = await fetch(path, { method, headers, body, credentials: "same-origin", signal: ctl ? ctl.signal : undefined });
-    const text = await res.text();
+    // a resposta comecou: o limite curto vale so ate aqui; o corpo tem um limite longo
+    if (t) { clearTimeout(t); t = setTimeout(() => ctl.abort(), Math.max(timeout, BODY_TIMEOUT)); }
+    let text;
+    try { text = await res.text(); }
+    catch (e) { e.afterHeaders = true; throw e; }
     const len = Number(res.headers.get("content-length")) || text.length;
     addBytes(len + (body && typeof body === "string" ? body.length : 0));
     return { res, text };
@@ -69,8 +74,11 @@ export async function api(path, o = {}) {
       r = await once(path, method, headers, body, o.timeout || TIMEOUT);
       break;
     } catch (e) {
-      if (retry && attempt === 0) { await sleep(1500); continue; }
-      throw fail("Sem conexão com o painel", 0);
+      if (retry && attempt === 0 && !e.afterHeaders) { await sleep(1500); continue; }
+      if (method === "GET") throw fail(e.afterHeaders ? "A conexão caiu no meio do download. Tente de novo." : "Sem conexão com o painel", 0);
+      const u = fail("A conexão caiu antes da resposta. O painel pode ter feito a ação: confira antes de tentar de novo.", 0);
+      u.unsure = true;
+      throw u;
     }
   }
   let data;

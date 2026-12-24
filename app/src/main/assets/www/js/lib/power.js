@@ -24,6 +24,6 @@ export async function doPower(srv, action) {
     return true;
   } catch (e) {
     toast(e.message, "err");
-    return false;
+    return !!e.unsure;   // se a acao pode ter acontecido, a tela atualiza o estado
   }
 }

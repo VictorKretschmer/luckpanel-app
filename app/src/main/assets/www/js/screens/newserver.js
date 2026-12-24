@@ -66,5 +66,9 @@ async function create() {
     toast("Criando o servidor... acompanhe no console.", "ok");
     store.del("overview");
     router.replace("server", { id: r.id, name: body.name });
-  } catch (e) { toast(e.message, "err"); b.disabled = false; }
+  } catch (e) {
+    toast(e.message, "err");
+    if (e.unsure) { store.del("overview"); router.reset("home", { tab: "servers" }); return; }   // confere na lista antes de criar de novo
+    b.disabled = false;
+  }
 }
