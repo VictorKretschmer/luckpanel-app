@@ -33,3 +33,14 @@ export function fmtDate(ts) {
 export function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
+
+// --- arquivos
+const BIN = /\.(jar|zip|gz|tgz|tar|bz2|xz|7z|rar|png|jpe?g|gif|webp|ico|dat|dat_old|mca|mcr|nbt|db|sqlite|so|exe|dll|class|lock|ogg|mp3|wav)$/i;
+const ARCH = /\.(zip|tar|tar\.gz|tgz|tar\.bz2|tar\.xz)$/i;
+export const isBinary = name => BIN.test(name);
+export const isArchive = name => ARCH.test(name);
+export const joinPath = (dir, name) => (dir === "/" ? "" : dir.replace(/\/+$/, "")) + "/" + name;
+export function parentPath(p) {
+  const i = p.replace(/\/+$/, "").lastIndexOf("/");
+  return i <= 0 ? "/" : p.slice(0, i);
+}

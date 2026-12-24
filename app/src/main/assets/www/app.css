@@ -116,3 +116,27 @@ a{color:var(--a2)}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @keyframes rot{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* arquivos */
+.crumbs{display:flex;align-items:center;gap:2px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--line);scrollbar-width:none;white-space:nowrap;flex:none}
+.crumbs::-webkit-scrollbar{display:none}
+.crumbs button{padding:7px 8px;border-radius:9px;font-size:13px;color:var(--a2);display:flex;align-items:center}
+.crumbs button:last-child{color:var(--t);font-weight:600}
+.crumbs span{color:var(--m)}
+.crumbs .i{width:17px;height:17px}
+.flist{padding:4px 0}
+.fl{display:flex;align-items:center;gap:12px;padding:10px 6px 10px 14px;border-top:1px solid var(--line);user-select:none}
+.fl:first-child{border-top:0}
+.fl:active{background:rgba(255,255,255,.04)}
+.fl>.i{width:24px;height:24px}
+.fi-dir{color:#fbbf24}.fi-arch{color:#c084fc}.fi-jar{color:#fb923c}.fi-img{color:#60a5fa}.fi-cfg{color:#4ade80}.fi-file{color:var(--m)}
+.ib.sm{width:36px;height:36px;background:none}
+.fab{position:absolute;right:16px;bottom:16px;width:56px;height:56px;border-radius:18px;background:var(--a);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(139,92,246,.45);z-index:2}
+.fab .i{width:26px;height:26px}
+#body{position:relative}
+#ups{position:absolute;left:12px;right:84px;bottom:16px;z-index:2}
+#ups .note{margin:6px 0 0;background:#1d1a2e}
+.editor{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;pointer-events:auto;padding-top:var(--st);animation:fade .15s}
+.editor .ti{flex-direction:column;align-items:flex-start;gap:0}
+.editor .ti small{font-size:11px;font-weight:400;color:var(--y)}
+.editor textarea{flex:1;border:0;border-radius:0;background:#07080c;resize:none;font:12.5px/1.5 ui-monospace,"Roboto Mono",Consolas,monospace;padding:10px 12px calc(10px + var(--sb));white-space:pre;overflow:auto}
